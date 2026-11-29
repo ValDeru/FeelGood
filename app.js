@@ -193,8 +193,9 @@
     const famStar = p.familiar.includes(id) || ex.cat === "custom";
     return '<li class="excard' + (done ? " done" : "") + '">' +
       '<div class="extop">' + (famStar ? '<span class="fam" title="' + esc(t("familiar")) + '">' + ic48("starOn") + "</span>" : "") + (ex.c ? '<span class="sup" title="' + esc(t("holdOn")) + '">' + icon("chair") + "</span>" : "") + '<span class="chip cat-' + ex.cat + '">' + esc(T[L()].cats[ex.cat]) + "</span></div>" +
-      '<a class="exname" href="#ex-' + ex.id + '">' + esc(txt(ex, "n")) + "</a>" +
-      '<p class="dose">' + esc(txt(ex, "r")) + "</p>" +
+      '<div class="exmain">' + (VIDEO_IDS.includes(ex.id) ? '<a class="exthumb" href="#ex-' + ex.id + '" tabindex="-1" aria-hidden="true"><img src="videos/' + ex.id + '.jpg" alt="" loading="lazy"><span class="play"></span></a>' : "") +
+      '<div class="extext"><a class="exname" href="#ex-' + ex.id + '">' + esc(txt(ex, "n")) + "</a>" +
+      '<p class="dose">' + esc(txt(ex, "r")) + "</p></div></div>" +
       '<div class="row">' +
       '<button class="btn quiet' + (done ? " ok" : "") + '" data-act="done" data-id="' + ex.id + '" aria-pressed="' + done + '">' + (done ? icon("check") : "") + esc(done ? t("done") : t("markDone")) + "</button>" +
       '<a class="btn quiet" href="#ex-' + ex.id + '">' + esc(t("open")) + "</a>" +
