@@ -51,6 +51,8 @@
 
   const grpSub = p => t(p.age >= 70 ? "grp70" : "grp50");
 
+  // Exercises that have a demo video in videos/<id>.mp4 (custom exercises don't)
+  const VIDEO_IDS = ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "j1", "j2", "j3", "j4", "j5", "j6", "j7", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "pl1", "pl10", "pl2", "pl3", "pl4", "pl5", "pl6", "pl7", "pl8", "pl9", "s1", "s10", "s11", "s12", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "w1", "w2", "w3", "w4", "w5", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9"];
   // ---------- exercises & eligibility ----------
   const allEx = () => EXERCISES.concat(ST.custom || []);
   const exById = id => allEx().find(e => e.id === id);
@@ -191,8 +193,9 @@
     const famStar = p.familiar.includes(id) || ex.cat === "custom";
     return '<li class="excard' + (done ? " done" : "") + '">' +
       '<div class="extop">' + (famStar ? '<span class="fam" title="' + esc(t("familiar")) + '">' + ic48("starOn") + "</span>" : "") + (ex.c ? '<span class="sup" title="' + esc(t("holdOn")) + '">' + icon("chair") + "</span>" : "") + '<span class="chip cat-' + ex.cat + '">' + esc(T[L()].cats[ex.cat]) + "</span></div>" +
-      '<a class="exname" href="#ex-' + ex.id + '">' + esc(txt(ex, "n")) + "</a>" +
-      '<p class="dose">' + esc(txt(ex, "r")) + "</p>" +
+      '<div class="exmain">' + (VIDEO_IDS.includes(ex.id) ? '<a class="exthumb" href="#ex-' + ex.id + '" tabindex="-1" aria-hidden="true"><img src="videos/' + ex.id + '.jpg" alt="" loading="lazy"><span class="play"></span></a>' : "") +
+      '<div class="extext"><a class="exname" href="#ex-' + ex.id + '">' + esc(txt(ex, "n")) + "</a>" +
+      '<p class="dose">' + esc(txt(ex, "r")) + "</p></div></div>" +
       '<div class="row">' +
       '<button class="btn quiet' + (done ? " ok" : "") + '" data-act="done" data-id="' + ex.id + '" aria-pressed="' + done + '">' + (done ? icon("check") : "") + esc(done ? t("done") : t("markDone")) + "</button>" +
       '<a class="btn quiet" href="#ex-' + ex.id + '">' + esc(t("open")) + "</a>" +
@@ -243,6 +246,7 @@
     let h = '<section class="stack detail"><button class="btn ghost backbtn" data-act="back">' + ic48("back") + esc(t("back")) + "</button>";
     h += '<div class="exhead"><span class="chip cat-' + ex.cat + '">' + esc(T[L()].cats[ex.cat]) + '</span><span class="chip plain">' + esc(T[L()].parts[ex.part]) + "</span>" + (ex.s ? '<span class="chip plain">' + esc(t("seatedOk")) + "</span>" : "") + "</div>";
     h += "<h1>" + esc(txt(ex, "n")) + "</h1>";
+    if (VIDEO_IDS.includes(ex.id)) h += '<figure class="demo"><video src="videos/' + ex.id + '.mp4" poster="videos/' + ex.id + '.jpg" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(t("demoLabel", { n: txt(ex, "n") })) + '"></video></figure>';
     if (ex.c) h += '<p class="warnline">' + icon("chair") + esc(t("holdOn")) + "</p>";
     if (ex.f) h += '<p class="warnline">' + esc(t("floorNote")) + "</p>";
     h += '<p class="how">' + esc(txt(ex, "d")) + "</p>";
