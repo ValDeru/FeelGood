@@ -15,7 +15,7 @@
   }
   function seed() {
     // Two general age groups instead of named people
-    const a = mkProfile("p50", "50+", 50, "it", "independent");
+    const a = mkProfile("p50", "40+", 40, "it", "independent");
     const b = mkProfile("p70", "70+", 70, "it", "support");
     const custom = [
       { id: "c-bastone", cat: "custom", part: "shoulders", s: true, c: false, f: false, min: 2, for: ["p70"], example: true,
@@ -27,8 +27,13 @@
     return { v: 2, active: null, pin: null, size: 1, profiles: [a, b], custom };
   }
   function load() {
-    try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); if (d && d.profiles) return d; } } catch (e) {}
+    try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); if (d && d.profiles) return migrate(d); } } catch (e) {}
     return seed();
+  }
+  function migrate(d) {
+    // The younger group was "50+" and is now "40+". Only rename the seeded group, not a profile someone named themselves.
+    d.profiles.forEach(p => { if (p.id === "p50" && p.name === "50+") { p.name = "40+"; p.age = 40; } });
+    return d;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
 
@@ -163,6 +168,7 @@
   function route() {
     clearTimers();
     const h = (location.hash || "").slice(1);
+    if (h !== "ex-" + ui.safeFor) ui.safeFor = null; // leaving an exercise means the safety screen shows again next time (if not turned off)
     if (!P() && h !== "family") return render("who");
     if (h.startsWith("ex-")) return render("detail", h.slice(3));
     if (h.startsWith("game-")) return render("game", h.slice(5));
@@ -219,9 +225,6 @@
     const n = dayNum(ds), weekGames = p.brain.filter(b => { const k = n - dayNum(b.d); return k >= 0 && k < 7; }).length;
     let h = '<section class="stack">';
     h += '<header class="hello"><p class="date">' + esc(dateTxt) + "</p><h1>" + esc(hello) + "</h1></header>";
-    if (!p.ack) {
-      h += '<div class="safety" role="note"><h2>' + esc(t("safetyTitle")) + "</h2><p>" + esc(t("safetyBody")) + '</p><p class="stop">' + esc(t("safetyStop")) + "</p><p>" + esc(t("safetyHow")) + '</p><button class="btn primary big" data-act="ack">' + esc(t("understood")) + "</button></div>";
-    }
     h += meterCard("green", t("focus"), T[L()].parts[plan.focus], doneN, total, '<a class="btn primary" href="#plan">' + esc(doneN ? t("continue") : t("start")) + "</a>");
     const playedToday = p.brain.some(b => b.d === ds);
     h += meterCard("peach", t("gameOfDay"), game[L()][0], weekGames, 5, '<a class="btn peach" href="#game-' + game.id + '">' + (playedToday ? icon("check") + esc(t("bestToday")) : esc(t("play"))) + "</a>");
@@ -241,6 +244,9 @@
   VIEWS.detail = id => {
     const p = P(), ex = exById(id);
     if (!ex) { location.hash = "#exercises"; return ""; }
+    // Safety screen before a physical exercise. p.ack = "don't show again" (ticked by default).
+    // If it was unticked, it shows before every exercise until it is ticked again.
+    if (!p.ack && ui.safeFor !== id) return safetyScreen(p, id);
     const done = isDone(p, id);
     const sayText = txt(ex, "n") + ". " + txt(ex, "d") + ". " + txt(ex, "r") + (ex.c ? ". " + t("holdOn") : "");
     let h = '<section class="stack detail"><button class="btn ghost backbtn" data-act="back">' + ic48("back") + esc(t("back")) + "</button>";
@@ -257,6 +263,16 @@
     h += '<p class="stopnote">' + esc(t("safetyStop")) + "</p>";
     return h + "</section>";
   };
+
+  function safetyScreen(p, id) {
+    const tick = !p.safetySeen; // first time: ticked; after someone unticked it: shown unticked
+    let h = '<section class="stack safetyscreen"><button class="btn ghost backbtn" data-act="back">' + ic48("back") + esc(t("back")) + "</button>";
+    h += '<header class="hello"><h1>' + esc(t("safetyTitle")) + "</h1></header>";
+    h += '<div class="safety" role="note"><p>' + esc(t("safetyBody")) + '</p><p class="stop">' + esc(t("safetyStop")) + "</p><p>" + esc(t("safetyHow")) + "</p></div>";
+    h += '<label class="radio noshow"><input type="checkbox" id="noshow"' + (tick ? " checked" : "") + "> <span>" + esc(t("noShow")) + "</span></label>";
+    h += '<button class="btn primary big" data-act="ack" data-id="' + esc(id) + '">' + esc(t("understood")) + "</button>";
+    return h + "</section>";
+  }
 
   VIEWS.exercises = () => {
     const p = P(), list = pool(p);
@@ -520,7 +536,7 @@
   // ---------- actions ----------
   const ACT = {
     pick: el => { ST.active = el.dataset.id; save(); location.hash = "#today"; route(); },
-    ack: () => { P().ack = true; save(); route(); },
+    ack: el => { const p = P(), box = document.getElementById("noshow"); p.ack = !!(box && box.checked); p.safetySeen = true; ui.safeFor = el.dataset.id; save(); route(); },
     done: el => { toggleDone(P(), el.dataset.id); const y = window.scrollY; route(); window.scrollTo(0, y); },
     swap: el => { swapItem(P(), +el.dataset.i); const y = window.scrollY; route(); window.scrollTo(0, y); },
     walk: el => { const p = P(), ds = today(); p.walk[ds] = Math.max(0, (p.walk[ds] || 0) + +el.dataset.n); save(); const y = window.scrollY; route(); window.scrollTo(0, y); },

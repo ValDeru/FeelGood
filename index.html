@@ -15,7 +15,7 @@
    Style follows the FeelGood Figma file: warm cream page, sage header and tab bar, soft rounded cards, pill buttons.
    Palette: Val's portfolio pattern library (cream, bark browns, sage, peach, amber, sky). */
 :root {
-  --bg: #FCF6EA;          /* cream: page */
+  --bg: #FEF7F1;          /* warm cream: page */
   --surface: #EEF4EE;     /* sage-50: header, tab bar, quiet panels */
   --raised: #FFFFFF;      /* list rows, inputs, media */
   --ink: #381800;         /* bark-800: titles */
@@ -104,8 +104,10 @@ main:focus-visible { outline: none; }
 /* Progress bars */
 .bar { height: 10px; background: var(--bg); border: .5px solid var(--edge); border-radius: 5px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--ink); border-radius: 5px; }
 .peach .bar, .card.walk .bar { background: var(--warm-soft); border-color: transparent; } .card.walk .bar i { background: var(--peach-edge); }
-/* Today */
+/* Safety screen */
 .safety { background: var(--bg); border: 2px solid var(--peach-edge); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 16px; font-size: .85rem; }
+.safetyscreen .safety { background: var(--raised); font-size: 1rem; }
+.noshow { font-weight: 600; }
 .safety .stop { background: var(--warm-soft); color: var(--danger); padding: 10px; border-radius: 8px; font-weight: 700; }
 .meterrow { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
 .meterrow .big { font-family: var(--f-head); font-size: 1.6rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
