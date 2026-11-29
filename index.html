@@ -130,6 +130,9 @@ main:focus-visible { outline: none; }
 .tip h3 { font-size: 1.1rem; }
 /* Detail */
 .detail h1 { font-size: 1.6rem; }
+.demo { margin: 0 -16px; background: #FCF6EA; aspect-ratio: 1 / 1; max-height: 60vh; display: flex; justify-content: center; overflow: hidden; }
+.demo video { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+@media (min-width: 640px) { .demo { margin: 0; border-radius: 16px; } }
 .how { font-size: 1rem; line-height: 1.6; max-width: 34em; color: var(--ink); }
 .warnline { display: flex; gap: 10px; align-items: center; background: var(--amber-soft); color: var(--ink); border: 1px solid var(--amber); font-weight: 700; padding: 12px 14px; border-radius: 12px; }
 .dosebox p:last-child { font-family: var(--f-head); font-size: 1.3rem; font-weight: 700; color: var(--ink); }
